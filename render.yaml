@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: babysitter-connect
+    runtime: node
+    nodeVersion: "20"
+    buildCommand: npm install -g pnpm@10.4.1 && pnpm install --frozen-lockfile && pnpm run build
+    startCommand: node dist/index.prod-minimal.cjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: Babysitter Connect

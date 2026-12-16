@@ -1,0 +1,305 @@
+Here’s the **rewritten, improved curriculum** from scratch — incorporating all the feedback, structured as **concept → implementation → paper → deployment** for each phase, and reordered for industry readiness.
+
+---
+
+# Complete NLP + LLM Engineering Curriculum (Zero to Advanced)
+
+## Phase 0: Prerequisites (Already Have)
+- Python + PyTorch basics  
+- No NLP assumed
+
+---
+
+## Phase 1: NLP Fundamentals & Text Processing
+
+**Concepts**
+- Text preprocessing: tokenization, stemming, lemmatization, stopwords, regex, Unicode handling, text normalization
+- Morphology, syntax, semantics, ambiguity
+- Dataset cleaning for real-world text
+
+**Implement**
+- Build a text cleaning pipeline with regex + NLTK/spaCy
+- CountVectorizer & TF-IDF from scratch in NumPy
+
+**Paper**
+- “Indexing by Latent Semantic Analysis” (Deerwester, 1990) – optional
+
+**Deploy**
+- FastAPI endpoint for text preprocessing
+
+**Practice project:** SMS spam detector using TF-IDF + logistic regression
+
+---
+
+## Phase 2: Probability & Language Modeling
+
+**Concepts**
+- Conditional probability, chain rule, cross-entropy, perplexity, KL divergence
+- N-gram language models (MLE, smoothing: Laplace, Kneser-Ney)
+
+**Implement**
+- Build a bigram model with add‑one smoothing from scratch
+- Compute perplexity on a test corpus
+
+**Paper**
+- “A Bit of Progress in Language Modeling” (Goodman, 2001) – skip or skim
+
+**Deploy**
+- CLI tool that generates sentences from your n‑gram model
+
+---
+
+## Phase 3: Tokenization & Embeddings
+
+**Concepts**
+- Subword tokenization: BPE, WordPiece, SentencePiece
+- Word embeddings: Word2Vec (CBOW, Skip‑gram), GloVe
+- Embedding arithmetic, similarity
+
+**Implement**
+- Train Word2Vec on a small corpus using Gensim (or PyTorch from scratch for deep understanding)
+- Implement BPE tokenizer yourself on character level
+
+**Paper**
+- “Efficient Estimation of Word Representations in Vector Space” (Mikolov, 2013) – Word2Vec
+
+**Deploy**
+- Vector similarity search service (FAISS + embeddings)
+
+---
+
+## Phase 4: Sequence Models with PyTorch (RNN/LSTM)
+
+**Concepts**
+- RNN cell, backprop through time, vanishing/exploding gradients
+- LSTM & GRU gates, bidirectional RNNs, seq2seq with attention
+- Padding, masking, packing sequences
+
+**Implement**
+- BiLSTM for named entity recognition (NER) in PyTorch
+- Seq2seq with attention for text translation
+
+**Paper**
+- “Sequence to Sequence Learning with Neural Networks” (Sutskever, 2014)
+
+**Deploy**
+- ONNX export of LSTM model + inference API
+
+**Practice project:** Twitter sentiment analysis using BiLSTM
+
+---
+
+## Phase 5: Transformers from Scratch
+
+**Concepts**
+- Self‑attention, multi‑head attention, scaled dot‑product
+- Positional encoding, feed‑forward, layer norm, residuals
+- Encoder vs decoder, causal masking
+
+**Implement**
+- Build a small transformer (encoder only) for classification in PyTorch
+- Then build a **mini GPT** (decoder only, character‑level) – train on a small text file
+
+**Paper**
+- “Attention Is All You Need” (Vaswani, 2017) – read thoroughly
+
+**Deploy**
+- Serve mini GPT with FastAPI + greedy/top‑k sampling
+
+---
+
+## Phase 6: Pretrained Transformers & HuggingFace
+
+**Concepts**
+- BERT, RoBERTa, GPT, LLaMA, Mistral
+- Pretraining objectives: MLM, NSP, causal LM
+- Fine‑tuning strategies
+
+**Implement**
+- Fine‑tune BERT for text classification & token classification (NER)
+- Use HuggingFace `trainer` and custom training loops
+
+**Paper**
+- “BERT: Pre‑training of Deep Bidirectional Transformers” (Devlin, 2019)
+
+**Deploy**
+- Quantize a BERT model (dynamic quantization) + REST API
+
+---
+
+## Phase 7: Large Language Models & Efficient Fine‑Tuning
+
+**Concepts**
+- Decoder‑only architecture, KV cache, speculative decoding
+- RoPE embeddings, context windows, Mixture of Experts (MoE)
+- Parameter‑efficient fine‑tuning: LoRA, QLoRA, PEFT
+
+**Implement**
+- Fine‑tune Mistral 7B with LoRA on a custom dataset (e.g., medical Q&A)
+- Implement training with bitsandbytes 4‑bit quantization
+
+**Paper**
+- “LoRA: Low‑Rank Adaptation of Large Language Models” (Hu, 2021)
+
+**Deploy**
+- Deploy fine‑tuned model with vLLM or TGI for low‑latency inference
+
+**Practice project:** Fine‑tune a small LLM on African clinical notes (mock data)
+
+---
+
+## Phase 8: Retrieval‑Augmented Generation (RAG)
+
+**Concepts**
+- Dense retrieval, embedding models (Sentence‑BERT, Instructor)
+- Vector databases: FAISS, Chroma
+- Chunking strategies (semantic, recursive), hybrid retrieval (BM25 + dense)
+- RAG pipeline: query → retrieve → augment → generate
+- Advanced: HyDE, re‑ranking, multi‑query, parent‑document retrieval, Graph RAG
+
+**Implement**
+- Build basic RAG pipeline with LangChain + local LLM
+- Add hybrid search and re‑ranking
+
+**Paper**
+- “Retrieval‑Augmented Generation for Knowledge‑Intensive NLP Tasks” (Lewis, 2020)
+
+**Deploy**
+- Full RAG API with async retrieval and streaming generation
+
+**Practice project:** Medical Q&A RAG using PubMed articles + local LLM
+
+---
+
+## Phase 9: Evaluation for NLP & RAG
+
+**Concepts**
+- Traditional metrics: BLEU, ROUGE, BERTScore
+- LLM evaluation: hallucination detection, faithfulness, retrieval precision/recall
+- Pairwise preference evaluation, judge models (LLM‑as‑judge)
+- RAGAS framework
+
+**Implement**
+- Evaluate a RAG system with RAGAS metrics
+- Build a simple judge model (fine‑tuned BERT for scoring)
+
+**Paper**
+- “RAGAS: Automated Evaluation of Retrieval Augmented Generation” (Es, 2023)
+
+**Deploy**
+- Automated evaluation pipeline that runs on every model update
+
+---
+
+## Phase 10: AI Agents & Tool Use
+
+**Concepts**
+- ReAct pattern (Reason + Act), tools, actions, observations
+- Tool calling protocols, structured outputs, MCP servers
+- Agent memory (short‑term, long‑term)
+- Workflow orchestration
+
+**Implement**
+- Build an agent with LangChain that can: search web, call calculator, query database
+- Add custom healthcare tools (symptom checker API, guideline retriever)
+
+**Paper**
+- “ReAct: Synergizing Reasoning and Acting in Language Models” (Yao, 2022)
+
+**Deploy**
+- Agent as a FastAPI endpoint with streaming tool calls
+
+**Practice project:** Healthcare assistant agent that retrieves clinical guidelines + patient history
+
+---
+
+## Phase 11: Training Systems & Scaling
+
+**Concepts**
+- Mixed precision training (FP16, BF16), gradient accumulation, gradient checkpointing
+- Distributed training: DDP, FSDP, DeepSpeed
+- Model parallelism, pipeline parallelism
+
+**Implement**
+- Train a small LLM (e.g., 350M parameters) with FSDP on multiple GPUs
+
+**Paper**
+- “ZeRO: Memory Optimizations Toward Training Trillion Parameter Models” (Rajbhandari, 2019)
+
+**Deploy**
+- Launch multi‑node training job on cloud (AWS/GCP)
+
+---
+
+## Phase 12: Alignment & Post‑Training
+
+**Concepts**
+- Instruction tuning, RLHF (Reinforcement Learning from Human Feedback), DPO (Direct Preference Optimization)
+- Safety alignment, refusal mechanisms
+
+**Implement**
+- Fine‑tune a model with DPO on a preference dataset
+
+**Paper**
+- “Direct Preference Optimization: Your Language Model is Secretly a Reward Model” (Rafailov, 2023)
+
+**Deploy**
+- Aligned model for safe chat
+
+---
+
+## Phase 13: Multimodal NLP (Healthcare Focus)
+
+**Concepts**
+- Vision‑language models, document understanding (OCR + layout + text)
+- Speech‑to‑text, audio embeddings
+
+**Implement**
+- Build a simple VLM that takes an image + text prompt and answers questions (using a pretrained model like LLaVA)
+- OCR pipeline with Tesseract + layout parser + LLM
+
+**Paper**
+- “LLaVA: Large Language and Vision Assistant” (Liu, 2023)
+
+**Deploy**
+- Multimodal medical report extractor (handwritten notes + X‑ray images + text)
+
+---
+
+## Final Capstone Project (Pick One for Portfolio)
+
+| Project | Focus Area |
+|---------|-------------|
+| **Medical RAG agent** for African clinical guidelines | RAG + deployment |
+| **Fine‑tuned triage model** from patient symptoms (LLM with LoRA) | Fine‑tuning |
+| **Outbreak detection agent** reading clinic logs | Agents + time series |
+| **Multimodal diagnostic assistant** (image + text) | Multimodal |
+
+---
+
+## Timeline if you study & build daily
+
+| Phase | Time |
+|-------|------|
+| 1–3 (Fundamentals, probability, tokenization) | 1.5 months |
+| 4–5 (RNN, Transformers from scratch, mini GPT) | 2 months |
+| 6–7 (HF, LLM fine‑tuning) | 2 months |
+| 8–9 (RAG + evaluation) | 1.5 months |
+| 10–11 (Agents + scaling) | 1.5 months |
+| 12–13 (Alignment + multimodal) | 1 month |
+| **Total serious building** | **~9 months** |
+
+---
+
+## How I’ll tutor you through this
+
+1. You pick a phase and topic.  
+2. I give you:  
+   - Concise concept explanation  
+   - Fully runnable PyTorch code  
+   - Link to the key paper  
+   - Deployment snippet (FastAPI, Docker, etc.)  
+3. You implement, break things, ask questions.  
+4. I quiz you on key details.  
+
+**Ready to start Phase 1 – Text preprocessing?** Or jump to a specific phase that excites you most.

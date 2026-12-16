@@ -1,0 +1,3 @@
+# Hosting
+babysitterconnect.web.app
+babysitterconnect.firebaseapp.com

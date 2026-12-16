@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `availability_slots` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`babysitterId` int NOT NULL,\n\t`dayOfWeek` int,\n\t`specificDate` date,\n\t`startTime` time NOT NULL,\n\t`endTime` time NOT NULL,\n\t`isRecurring` boolean DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `availability_slots_id` PRIMARY KEY(`id`)\n)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway06.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3811ePpeGo9s1YU.root --database aBg9giAP96UzStyiesJZdR --execute CREATE TABLE `availability_slots` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`babysitterId` int NOT NULL,\n\t`dayOfWeek` int,\n\t`specificDate` date,\n\t`startTime` time NOT NULL,\n\t`endTime` time NOT NULL,\n\t`isRecurring` boolean DEFAULT true,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `availability_slots_id` PRIMARY KEY(`id`)\n)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 710
+}
