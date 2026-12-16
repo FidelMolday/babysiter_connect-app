@@ -1,0 +1,19 @@
+<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e40af"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="150" r="180" fill="rgba(255,255,255,0.05)"/>
+  <circle cx="150" cy="500" r="120" fill="rgba(255,255,255,0.03)"/>
+  <text x="80" y="220" font-family="Inter, system-ui, sans-serif" font-size="58" font-weight="700" fill="#ffffff">BabySitter Connect</text>
+  <text x="80" y="300" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="400" fill="rgba(255,255,255,0.9)">Trusted Childcare Marketplace</text>
+  <rect x="80" y="340" width="80" height="4" rx="2" fill="#60a5fa"/>
+  <text x="80" y="400" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="rgba(255,255,255,0.75)">Find verified, trusted babysitters near you</text>
+  <circle cx="600" cy="530" r="35" fill="rgba(255,255,255,0.1)"/>
+  <text x="600" y="542" font-family="Inter, system-ui, sans-serif" font-size="18" text-anchor="middle" fill="rgba(255,255,255,0.6)">🔒</text>
+  <text x="660" y="530" font-family="Inter, system-ui, sans-serif" font-size="16" fill="rgba(255,255,255,0.6)">Verified Sitters</text>
+  <text x="660" y="548" font-family="Inter, system-ui, sans-serif" font-size="14" fill="rgba(255,255,255,0.4)">Background-checked &amp; trusted</text>
+</svg>
