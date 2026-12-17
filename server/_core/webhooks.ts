@@ -11,9 +11,14 @@ import {
 const webhookSecret = ENV.stripeWebhookSecret;
 
 export function registerWebhookRoutes(app: Express) {
-  if (!webhookSecret) {
+  if (
+    !webhookSecret ||
+    !ENV.stripeSecretKey ||
+    webhookSecret.includes("REPLACE_ME") ||
+    ENV.stripeSecretKey.includes("REPLACE_ME")
+  ) {
     console.warn(
-      "[Webhooks] STRIPE_WEBHOOK_SECRET not configured — webhooks disabled"
+      "[Webhooks] Stripe not configured (missing STRIPE_WEBHOOK_SECRET or STRIPE_SECRET_KEY) - webhooks disabled"
     );
     return;
   }

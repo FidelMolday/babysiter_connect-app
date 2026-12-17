@@ -39487,8 +39487,8 @@ var init_env = __esm({
     CHECKS = [
       { name: "JWT_SECRET", key: "JWT_SECRET", critical: true, purpose: "Session authentication" },
       { name: "DATABASE_URL", key: "DATABASE_URL", critical: true, purpose: "PostgreSQL connection" },
-      { name: "STRIPE_SECRET_KEY", key: "STRIPE_SECRET_KEY", critical: true, purpose: "Payment processing" },
-      { name: "STRIPE_WEBHOOK_SECRET", key: "STRIPE_WEBHOOK_SECRET", critical: true, purpose: "Stripe webhook verification" },
+      { name: "STRIPE_SECRET_KEY", key: "STRIPE_SECRET_KEY", critical: false, purpose: "Payment processing (optional - payments disabled when unset)" },
+      { name: "STRIPE_WEBHOOK_SECRET", key: "STRIPE_WEBHOOK_SECRET", critical: false, purpose: "Stripe webhook verification (optional)" },
       { name: "RESEND_API_KEY", key: "RESEND_API_KEY", critical: false, purpose: "Transactional emails" },
       { name: "INTASEND_API_SECRET", key: "INTASEND_API_SECRET", critical: false, purpose: "M-Pesa payments & phone verification" },
       { name: "FRONTEND_URL", key: "FRONTEND_URL", critical: false, purpose: "CORS & redirect URLs" },
@@ -451352,8 +451352,8 @@ var init_RequestSender = __esm({
     init_utils8();
     MAX_RETRY_AFTER_WAIT = 60;
     RequestSender = class _RequestSender {
-      constructor(stripe2, maxBufferedRequestMetric) {
-        this._stripe = stripe2;
+      constructor(stripe, maxBufferedRequestMetric) {
+        this._stripe = stripe;
         this._maxBufferedRequestMetric = maxBufferedRequestMetric;
       }
       _normalizeStripeContext(optsContext, clientContext) {
@@ -452805,23 +452805,23 @@ var init_StripeResource = __esm({
     init_V2Coercion();
     init_autoPagination();
     StripeResource = class {
-      constructor(stripe2, deprecatedUrlData) {
+      constructor(stripe, deprecatedUrlData) {
         this.resourcePath = "";
         this.requestDataProcessor = null;
-        this._stripe = stripe2;
+        this._stripe = stripe;
         if (deprecatedUrlData) {
           throw new Error("Support for curried url params was dropped in stripe-node v7.0.0. Instead, pass two ids.");
         }
         this.basePath = makeURLInterpolator(
           // @ts-expect-error changing type of basePath
-          this.basePath || stripe2.getApiField("basePath")
+          this.basePath || stripe.getApiField("basePath")
         );
         const rawPath = this.path || "";
         this.resourcePath = rawPath;
         this.path = makeURLInterpolator(rawPath);
-        this.initialize(stripe2, deprecatedUrlData);
+        this.initialize(stripe, deprecatedUrlData);
       }
-      initialize(_stripe, _deprecatedUrlData) {
+      initialize(_stripe2, _deprecatedUrlData) {
       }
       _makeRequest(method, path4, params, options, spec) {
         const requestMethod = method.toUpperCase();
@@ -453653,19 +453653,19 @@ var init_apiVersion = __esm({
 });
 
 // node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/ResourceNamespace.js
-function ResourceNamespace(stripe2, resources) {
+function ResourceNamespace(stripe, resources) {
   for (const name in resources) {
     if (!Object.prototype.hasOwnProperty.call(resources, name)) {
       continue;
     }
     const camelCaseName = name[0].toLowerCase() + name.substring(1);
-    const resource = new resources[name](stripe2);
+    const resource = new resources[name](stripe);
     this[camelCaseName] = resource;
   }
 }
 function resourceNamespace(namespace, resources) {
-  return function(stripe2) {
-    return new ResourceNamespace(stripe2, resources);
+  return function(stripe) {
+    return new ResourceNamespace(stripe, resources);
   };
 }
 var init_ResourceNamespace = __esm({
@@ -453944,11 +453944,11 @@ var init_Accounts2 = __esm({
     init_Persons();
     init_PersonTokens();
     AccountResource2 = class extends StripeResource {
-      constructor(stripe2) {
-        super(stripe2);
-        this.stripe = stripe2;
-        this.persons = new PersonResource(stripe2);
-        this.personTokens = new PersonTokenResource(stripe2);
+      constructor(stripe) {
+        super(stripe);
+        this.stripe = stripe;
+        this.persons = new PersonResource(stripe);
+        this.personTokens = new PersonTokenResource(stripe);
       }
       /**
        * Returns a list of Accounts.
@@ -468295,9 +468295,9 @@ var init_Apps = __esm({
   "node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/resources/Apps/index.js"() {
     init_Secrets();
     Apps2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.secrets = new SecretResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.secrets = new SecretResource(stripe);
       }
     };
   }
@@ -468315,15 +468315,15 @@ var init_Billing = __esm({
     init_MeterEvents();
     init_MeterEventAdjustments();
     Billing2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.alerts = new AlertResource(stripe2);
-        this.creditBalanceSummaries = new CreditBalanceSummaryResource(stripe2);
-        this.creditBalanceTransactions = new CreditBalanceTransactionResource(stripe2);
-        this.creditGrants = new CreditGrantResource(stripe2);
-        this.meters = new MeterResource(stripe2);
-        this.meterEvents = new MeterEventResource(stripe2);
-        this.meterEventAdjustments = new MeterEventAdjustmentResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.alerts = new AlertResource(stripe);
+        this.creditBalanceSummaries = new CreditBalanceSummaryResource(stripe);
+        this.creditBalanceTransactions = new CreditBalanceTransactionResource(stripe);
+        this.creditGrants = new CreditGrantResource(stripe);
+        this.meters = new MeterResource(stripe);
+        this.meterEvents = new MeterEventResource(stripe);
+        this.meterEventAdjustments = new MeterEventAdjustmentResource(stripe);
       }
     };
   }
@@ -468336,10 +468336,10 @@ var init_BillingPortal = __esm({
     init_Configurations();
     init_Sessions();
     BillingPortal2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.configurations = new ConfigurationResource(stripe2);
-        this.sessions = new SessionResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.configurations = new ConfigurationResource(stripe);
+        this.sessions = new SessionResource(stripe);
       }
     };
   }
@@ -468351,9 +468351,9 @@ var init_Checkout = __esm({
   "node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/resources/Checkout/index.js"() {
     init_Sessions2();
     Checkout2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.sessions = new SessionResource2(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.sessions = new SessionResource2(stripe);
       }
     };
   }
@@ -468367,11 +468367,11 @@ var init_Climate = __esm({
     init_Products();
     init_Suppliers();
     Climate2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.orders = new OrderResource(stripe2);
-        this.products = new ProductResource(stripe2);
-        this.suppliers = new SupplierResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.orders = new OrderResource(stripe);
+        this.products = new ProductResource(stripe);
+        this.suppliers = new SupplierResource(stripe);
       }
     };
   }
@@ -468384,10 +468384,10 @@ var init_Entitlements = __esm({
     init_ActiveEntitlements();
     init_Features();
     Entitlements2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.activeEntitlements = new ActiveEntitlementResource(stripe2);
-        this.features = new FeatureResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.activeEntitlements = new ActiveEntitlementResource(stripe);
+        this.features = new FeatureResource(stripe);
       }
     };
   }
@@ -468401,11 +468401,11 @@ var init_FinancialConnections = __esm({
     init_Sessions3();
     init_Transactions();
     FinancialConnections2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.accounts = new AccountResource(stripe2);
-        this.sessions = new SessionResource3(stripe2);
-        this.transactions = new TransactionResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.accounts = new AccountResource(stripe);
+        this.sessions = new SessionResource3(stripe);
+        this.transactions = new TransactionResource(stripe);
       }
     };
   }
@@ -468417,9 +468417,9 @@ var init_Forwarding = __esm({
   "node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/resources/Forwarding/index.js"() {
     init_Requests();
     Forwarding2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.requests = new RequestResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.requests = new RequestResource(stripe);
       }
     };
   }
@@ -468432,10 +468432,10 @@ var init_Identity = __esm({
     init_VerificationReports();
     init_VerificationSessions();
     Identity2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.verificationReports = new VerificationReportResource(stripe2);
-        this.verificationSessions = new VerificationSessionResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.verificationReports = new VerificationReportResource(stripe);
+        this.verificationSessions = new VerificationSessionResource(stripe);
       }
     };
   }
@@ -468454,16 +468454,16 @@ var init_Issuing = __esm({
     init_Tokens();
     init_Transactions2();
     Issuing2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.authorizations = new AuthorizationResource(stripe2);
-        this.cards = new CardResource(stripe2);
-        this.cardholders = new CardholderResource(stripe2);
-        this.disputes = new DisputeResource(stripe2);
-        this.personalizationDesigns = new PersonalizationDesignResource(stripe2);
-        this.physicalBundles = new PhysicalBundleResource(stripe2);
-        this.tokens = new TokenResource(stripe2);
-        this.transactions = new TransactionResource2(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.authorizations = new AuthorizationResource(stripe);
+        this.cards = new CardResource(stripe);
+        this.cardholders = new CardholderResource(stripe);
+        this.disputes = new DisputeResource(stripe);
+        this.personalizationDesigns = new PersonalizationDesignResource(stripe);
+        this.physicalBundles = new PhysicalBundleResource(stripe);
+        this.tokens = new TokenResource(stripe);
+        this.transactions = new TransactionResource2(stripe);
       }
     };
   }
@@ -468478,12 +468478,12 @@ var init_Radar = __esm({
     init_ValueLists();
     init_ValueListItems();
     Radar2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.earlyFraudWarnings = new EarlyFraudWarningResource(stripe2);
-        this.paymentEvaluations = new PaymentEvaluationResource(stripe2);
-        this.valueLists = new ValueListResource(stripe2);
-        this.valueListItems = new ValueListItemResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.earlyFraudWarnings = new EarlyFraudWarningResource(stripe);
+        this.paymentEvaluations = new PaymentEvaluationResource(stripe);
+        this.valueLists = new ValueListResource(stripe);
+        this.valueListItems = new ValueListItemResource(stripe);
       }
     };
   }
@@ -468496,10 +468496,10 @@ var init_Reporting = __esm({
     init_ReportRuns();
     init_ReportTypes();
     Reporting2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.reportRuns = new ReportRunResource(stripe2);
-        this.reportTypes = new ReportTypeResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.reportRuns = new ReportRunResource(stripe);
+        this.reportTypes = new ReportTypeResource(stripe);
       }
     };
   }
@@ -468511,9 +468511,9 @@ var init_Sigma = __esm({
   "node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/resources/Sigma/index.js"() {
     init_ScheduledQueryRuns();
     Sigma2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.scheduledQueryRuns = new ScheduledQueryRunResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.scheduledQueryRuns = new ScheduledQueryRunResource(stripe);
       }
     };
   }
@@ -468529,13 +468529,13 @@ var init_Tax = __esm({
     init_Settings();
     init_Transactions3();
     Tax2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.associations = new AssociationResource(stripe2);
-        this.calculations = new CalculationResource(stripe2);
-        this.registrations = new RegistrationResource(stripe2);
-        this.settings = new SettingResource(stripe2);
-        this.transactions = new TransactionResource3(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.associations = new AssociationResource(stripe);
+        this.calculations = new CalculationResource(stripe);
+        this.registrations = new RegistrationResource(stripe);
+        this.settings = new SettingResource(stripe);
+        this.transactions = new TransactionResource3(stripe);
       }
     };
   }
@@ -468551,13 +468551,13 @@ var init_Terminal = __esm({
     init_OnboardingLinks();
     init_Readers();
     Terminal2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.configurations = new ConfigurationResource2(stripe2);
-        this.connectionTokens = new ConnectionTokenResource(stripe2);
-        this.locations = new LocationResource(stripe2);
-        this.onboardingLinks = new OnboardingLinkResource(stripe2);
-        this.readers = new ReaderResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.configurations = new ConfigurationResource2(stripe);
+        this.connectionTokens = new ConnectionTokenResource(stripe);
+        this.locations = new LocationResource(stripe);
+        this.onboardingLinks = new OnboardingLinkResource(stripe);
+        this.readers = new ReaderResource(stripe);
       }
     };
   }
@@ -468572,12 +468572,12 @@ var init_Issuing2 = __esm({
     init_PersonalizationDesigns2();
     init_Transactions4();
     Issuing3 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.authorizations = new AuthorizationResource2(stripe2);
-        this.cards = new CardResource2(stripe2);
-        this.personalizationDesigns = new PersonalizationDesignResource2(stripe2);
-        this.transactions = new TransactionResource4(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.authorizations = new AuthorizationResource2(stripe);
+        this.cards = new CardResource2(stripe);
+        this.personalizationDesigns = new PersonalizationDesignResource2(stripe);
+        this.transactions = new TransactionResource4(stripe);
       }
     };
   }
@@ -468589,9 +468589,9 @@ var init_Terminal2 = __esm({
   "node_modules/.pnpm/stripe@22.1.0_@types+node@24.7.0/node_modules/stripe/esm/resources/TestHelpers/Terminal/index.js"() {
     init_Readers2();
     Terminal3 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.readers = new ReaderResource2(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.readers = new ReaderResource2(stripe);
       }
     };
   }
@@ -468607,13 +468607,13 @@ var init_Treasury = __esm({
     init_ReceivedCredits();
     init_ReceivedDebits();
     Treasury2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.inboundTransfers = new InboundTransferResource(stripe2);
-        this.outboundPayments = new OutboundPaymentResource(stripe2);
-        this.outboundTransfers = new OutboundTransferResource(stripe2);
-        this.receivedCredits = new ReceivedCreditResource(stripe2);
-        this.receivedDebits = new ReceivedDebitResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.inboundTransfers = new InboundTransferResource(stripe);
+        this.outboundPayments = new OutboundPaymentResource(stripe);
+        this.outboundTransfers = new OutboundTransferResource(stripe);
+        this.receivedCredits = new ReceivedCreditResource(stripe);
+        this.receivedDebits = new ReceivedDebitResource(stripe);
       }
     };
   }
@@ -468631,15 +468631,15 @@ var init_TestHelpers = __esm({
     init_Terminal2();
     init_Treasury();
     TestHelpers2 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.confirmationTokens = new ConfirmationTokenResource(stripe2);
-        this.customers = new CustomerResource(stripe2);
-        this.refunds = new RefundResource(stripe2);
-        this.testClocks = new TestClockResource(stripe2);
-        this.issuing = new Issuing3(stripe2);
-        this.terminal = new Terminal3(stripe2);
-        this.treasury = new Treasury2(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.confirmationTokens = new ConfirmationTokenResource(stripe);
+        this.customers = new CustomerResource(stripe);
+        this.refunds = new RefundResource(stripe);
+        this.testClocks = new TestClockResource(stripe);
+        this.issuing = new Issuing3(stripe);
+        this.terminal = new Terminal3(stripe);
+        this.treasury = new Treasury2(stripe);
       }
     };
   }
@@ -468660,18 +468660,18 @@ var init_Treasury2 = __esm({
     init_Transactions5();
     init_TransactionEntries();
     Treasury3 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.creditReversals = new CreditReversalResource(stripe2);
-        this.debitReversals = new DebitReversalResource(stripe2);
-        this.financialAccounts = new FinancialAccountResource(stripe2);
-        this.inboundTransfers = new InboundTransferResource2(stripe2);
-        this.outboundPayments = new OutboundPaymentResource2(stripe2);
-        this.outboundTransfers = new OutboundTransferResource2(stripe2);
-        this.receivedCredits = new ReceivedCreditResource2(stripe2);
-        this.receivedDebits = new ReceivedDebitResource2(stripe2);
-        this.transactions = new TransactionResource5(stripe2);
-        this.transactionEntries = new TransactionEntryResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.creditReversals = new CreditReversalResource(stripe);
+        this.debitReversals = new DebitReversalResource(stripe);
+        this.financialAccounts = new FinancialAccountResource(stripe);
+        this.inboundTransfers = new InboundTransferResource2(stripe);
+        this.outboundPayments = new OutboundPaymentResource2(stripe);
+        this.outboundTransfers = new OutboundTransferResource2(stripe);
+        this.receivedCredits = new ReceivedCreditResource2(stripe);
+        this.receivedDebits = new ReceivedDebitResource2(stripe);
+        this.transactions = new TransactionResource5(stripe);
+        this.transactionEntries = new TransactionEntryResource(stripe);
       }
     };
   }
@@ -468686,12 +468686,12 @@ var init_Billing2 = __esm({
     init_MeterEventSession();
     init_MeterEventStream();
     Billing3 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.meterEvents = new MeterEventResource2(stripe2);
-        this.meterEventAdjustments = new MeterEventAdjustmentResource2(stripe2);
-        this.meterEventSession = new MeterEventSessionResource(stripe2);
-        this.meterEventStream = new MeterEventStreamResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.meterEvents = new MeterEventResource2(stripe);
+        this.meterEventAdjustments = new MeterEventAdjustmentResource2(stripe);
+        this.meterEventSession = new MeterEventSessionResource(stripe);
+        this.meterEventStream = new MeterEventStreamResource(stripe);
       }
     };
   }
@@ -468707,13 +468707,13 @@ var init_Core = __esm({
     init_Events();
     init_EventDestinations();
     Core = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.accounts = new AccountResource2(stripe2);
-        this.accountLinks = new AccountLinkResource(stripe2);
-        this.accountTokens = new AccountTokenResource(stripe2);
-        this.events = new EventResource(stripe2);
-        this.eventDestinations = new EventDestinationResource(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.accounts = new AccountResource2(stripe);
+        this.accountLinks = new AccountLinkResource(stripe);
+        this.accountTokens = new AccountTokenResource(stripe);
+        this.events = new EventResource(stripe);
+        this.eventDestinations = new EventDestinationResource(stripe);
       }
     };
   }
@@ -468726,10 +468726,10 @@ var init_V2 = __esm({
     init_Billing2();
     init_Core();
     V22 = class {
-      constructor(stripe2) {
-        this.stripe = stripe2;
-        this.billing = new Billing3(stripe2);
-        this.core = new Core(stripe2);
+      constructor(stripe) {
+        this.stripe = stripe;
+        this.billing = new Billing3(stripe);
+        this.core = new Core(stripe);
       }
     };
   }
@@ -468856,7 +468856,7 @@ var init_stripe_esm_node = __esm({
       "stripeAccount",
       "stripeContext"
     ];
-    defaultRequestSenderFactory = (stripe2) => new RequestSender(stripe2, StripeResource.MAX_BUFFERED_REQUEST_METRICS);
+    defaultRequestSenderFactory = (stripe) => new RequestSender(stripe, StripeResource.MAX_BUFFERED_REQUEST_METRICS);
     Stripe = class _Stripe {
       static initialize(platformFunctions, requestSenderFactory = defaultRequestSenderFactory) {
         _Stripe._platformFunctions = platformFunctions;
@@ -469321,9 +469321,20 @@ __export(stripe_exports, {
   getPaymentIntent: () => getPaymentIntent,
   refundPaymentIntent: () => refundPaymentIntent
 });
+function getStripe() {
+  if (!_stripe) {
+    if (!ENV.stripeSecretKey || ENV.stripeSecretKey.includes("REPLACE_ME")) {
+      throw new Error("[Stripe] STRIPE_SECRET_KEY is not configured");
+    }
+    _stripe = new stripe_esm_node_default(ENV.stripeSecretKey, {
+      apiVersion: "2026-04-22.dahlia"
+    });
+  }
+  return _stripe;
+}
 async function createPaymentIntent(amount, currency = "usd", metadata, captureMethod = "manual", idempotencyKey) {
   try {
-    const intent = await stripe.paymentIntents.create(
+    const intent = await getStripe().paymentIntents.create(
       {
         amount: Math.round(amount * 100),
         // Convert to cents
@@ -469342,7 +469353,7 @@ async function createPaymentIntent(amount, currency = "usd", metadata, captureMe
 }
 async function capturePaymentIntent(intentId) {
   try {
-    const intent = await stripe.paymentIntents.capture(intentId);
+    const intent = await getStripe().paymentIntents.capture(intentId);
     return intent;
   } catch (error47) {
     console.error("[Stripe] Failed to capture PaymentIntent:", error47);
@@ -469351,7 +469362,7 @@ async function capturePaymentIntent(intentId) {
 }
 async function capturePartialPaymentIntent(intentId, amount) {
   try {
-    const intent = await stripe.paymentIntents.capture(intentId, {
+    const intent = await getStripe().paymentIntents.capture(intentId, {
       amount_to_capture: Math.round(amount * 100)
     });
     return intent;
@@ -469362,7 +469373,7 @@ async function capturePartialPaymentIntent(intentId, amount) {
 }
 async function cancelPaymentIntent(intentId) {
   try {
-    const intent = await stripe.paymentIntents.cancel(intentId);
+    const intent = await getStripe().paymentIntents.cancel(intentId);
     return intent;
   } catch (error47) {
     console.error("[Stripe] Failed to cancel PaymentIntent:", error47);
@@ -469371,7 +469382,7 @@ async function cancelPaymentIntent(intentId) {
 }
 async function createConnectAccount(email3, firstName, lastName, userId, country) {
   try {
-    const account = await stripe.accounts.create({
+    const account = await getStripe().accounts.create({
       type: "express",
       country,
       email: email3,
@@ -469396,7 +469407,7 @@ async function createConnectAccount(email3, firstName, lastName, userId, country
 }
 async function createAccountLink(accountId, refreshUrl, returnUrl, type = "account_onboarding") {
   try {
-    const link = await stripe.accountLinks.create({
+    const link = await getStripe().accountLinks.create({
       account: accountId,
       type,
       refresh_url: refreshUrl,
@@ -469410,7 +469421,7 @@ async function createAccountLink(accountId, refreshUrl, returnUrl, type = "accou
 }
 async function createLoginLink(accountId) {
   try {
-    const link = await stripe.accounts.createLoginLink(accountId);
+    const link = await getStripe().accounts.createLoginLink(accountId);
     return link;
   } catch (error47) {
     console.error("[Stripe] Failed to create login link:", error47);
@@ -469419,7 +469430,7 @@ async function createLoginLink(accountId) {
 }
 async function createTransfer(amount, currency, destinationAccountId, sourceTransaction) {
   try {
-    const transfer = await stripe.transfers.create({
+    const transfer = await getStripe().transfers.create({
       amount: Math.round(amount * 100),
       currency,
       destination: destinationAccountId,
@@ -469433,7 +469444,7 @@ async function createTransfer(amount, currency, destinationAccountId, sourceTran
 }
 async function getAccount(accountId) {
   try {
-    const account = await stripe.accounts.retrieve(accountId);
+    const account = await getStripe().accounts.retrieve(accountId);
     return account;
   } catch (error47) {
     console.error("[Stripe] Failed to retrieve account:", error47);
@@ -469442,7 +469453,7 @@ async function getAccount(accountId) {
 }
 async function checkAccountOnboarded(accountId) {
   try {
-    const account = await stripe.accounts.retrieve(accountId);
+    const account = await getStripe().accounts.retrieve(accountId);
     return account.details_submitted === true;
   } catch (error47) {
     console.error("[Stripe] Failed to check account status:", error47);
@@ -469451,7 +469462,7 @@ async function checkAccountOnboarded(accountId) {
 }
 async function refundPaymentIntent(intentId, amount) {
   try {
-    const refund = await stripe.refunds.create({
+    const refund = await getStripe().refunds.create({
       payment_intent: intentId,
       ...amount !== void 0 ? { amount: Math.round(amount * 100) } : {}
     });
@@ -469463,22 +469474,20 @@ async function refundPaymentIntent(intentId, amount) {
 }
 async function getPaymentIntent(intentId) {
   try {
-    const intent = await stripe.paymentIntents.retrieve(intentId);
+    const intent = await getStripe().paymentIntents.retrieve(intentId);
     return intent;
   } catch (error47) {
     console.error("[Stripe] Failed to retrieve PaymentIntent:", error47);
     throw error47;
   }
 }
-var stripe;
+var _stripe;
 var init_stripe = __esm({
   "server/_core/stripe.ts"() {
     "use strict";
     init_stripe_esm_node();
     init_env();
-    stripe = new stripe_esm_node_default(ENV.stripeSecretKey, {
-      apiVersion: "2026-04-22.dahlia"
-    });
+    _stripe = null;
   }
 });
 
@@ -492725,13 +492734,13 @@ init_env();
 init_db3();
 var webhookSecret = ENV.stripeWebhookSecret;
 function registerWebhookRoutes(app) {
-  if (!webhookSecret) {
+  if (!webhookSecret || !ENV.stripeSecretKey || webhookSecret.includes("REPLACE_ME") || ENV.stripeSecretKey.includes("REPLACE_ME")) {
     console.warn(
-      "[Webhooks] STRIPE_WEBHOOK_SECRET not configured \u2014 webhooks disabled"
+      "[Webhooks] Stripe not configured (missing STRIPE_WEBHOOK_SECRET or STRIPE_SECRET_KEY) - webhooks disabled"
     );
     return;
   }
-  const stripe2 = new stripe_esm_node_default(ENV.stripeSecretKey, {
+  const stripe = new stripe_esm_node_default(ENV.stripeSecretKey, {
     apiVersion: "2026-04-22.dahlia"
   });
   app.post(
@@ -492741,7 +492750,7 @@ function registerWebhookRoutes(app) {
       const sig = req.headers["stripe-signature"];
       let event;
       try {
-        event = stripe2.webhooks.constructEvent(req.body, sig, webhookSecret);
+        event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
       } catch (err) {
         console.error("[Webhooks] Signature verification failed:", err.message);
         res.status(400).send(`Webhook Error: ${err.message}`);

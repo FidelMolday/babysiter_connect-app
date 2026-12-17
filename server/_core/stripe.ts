@@ -1,9 +1,19 @@
-import Stripe from "stripe";
+﻿import Stripe from "stripe";
 import { ENV } from "./env";
 
-const stripe = new Stripe(ENV.stripeSecretKey, {
-  apiVersion: "2026-04-22.dahlia",
-});
+let _stripe: Stripe | null = null;
+function getStripe(): Stripe {
+  if (!_stripe) {
+    if (!ENV.stripeSecretKey || ENV.stripeSecretKey.includes("REPLACE_ME")) {
+      throw new Error("[Stripe] STRIPE_SECRET_KEY is not configured");
+    }
+    _stripe = new Stripe(ENV.stripeSecretKey, {
+      apiVersion: "2026-04-22.dahlia",
+    });
+  }
+  return _stripe;
+}
+
 
 export async function createPaymentIntent(
   amount: number,
@@ -13,7 +23,7 @@ export async function createPaymentIntent(
   idempotencyKey?: string
 ) {
   try {
-    const intent = await stripe.paymentIntents.create(
+    const intent = await getStripe().paymentIntents.create(
       {
         amount: Math.round(amount * 100), // Convert to cents
         currency,
@@ -32,7 +42,7 @@ export async function createPaymentIntent(
 
 export async function capturePaymentIntent(intentId: string) {
   try {
-    const intent = await stripe.paymentIntents.capture(intentId);
+    const intent = await getStripe().paymentIntents.capture(intentId);
     return intent;
   } catch (error) {
     console.error("[Stripe] Failed to capture PaymentIntent:", error);
@@ -45,7 +55,7 @@ export async function capturePartialPaymentIntent(
   amount: number
 ) {
   try {
-    const intent = await stripe.paymentIntents.capture(intentId, {
+    const intent = await getStripe().paymentIntents.capture(intentId, {
       amount_to_capture: Math.round(amount * 100),
     });
     return intent;
@@ -57,7 +67,7 @@ export async function capturePartialPaymentIntent(
 
 export async function cancelPaymentIntent(intentId: string) {
   try {
-    const intent = await stripe.paymentIntents.cancel(intentId);
+    const intent = await getStripe().paymentIntents.cancel(intentId);
     return intent;
   } catch (error) {
     console.error("[Stripe] Failed to cancel PaymentIntent:", error);
@@ -73,7 +83,7 @@ export async function createConnectAccount(
   country: string
 ) {
   try {
-    const account = await stripe.accounts.create({
+    const account = await getStripe().accounts.create({
       type: "express",
       country,
       email,
@@ -105,7 +115,7 @@ export async function createAccountLink(
   type: "account_onboarding" | "account_update" = "account_onboarding"
 ) {
   try {
-    const link = await stripe.accountLinks.create({
+    const link = await getStripe().accountLinks.create({
       account: accountId,
       type,
       refresh_url: refreshUrl,
@@ -120,7 +130,7 @@ export async function createAccountLink(
 
 export async function createLoginLink(accountId: string) {
   try {
-    const link = await stripe.accounts.createLoginLink(accountId);
+    const link = await getStripe().accounts.createLoginLink(accountId);
     return link;
   } catch (error) {
     console.error("[Stripe] Failed to create login link:", error);
@@ -135,7 +145,7 @@ export async function createTransfer(
   sourceTransaction: string
 ) {
   try {
-    const transfer = await stripe.transfers.create({
+    const transfer = await getStripe().transfers.create({
       amount: Math.round(amount * 100),
       currency,
       destination: destinationAccountId,
@@ -150,7 +160,7 @@ export async function createTransfer(
 
 export async function getAccount(accountId: string) {
   try {
-    const account = await stripe.accounts.retrieve(accountId);
+    const account = await getStripe().accounts.retrieve(accountId);
     return account;
   } catch (error) {
     console.error("[Stripe] Failed to retrieve account:", error);
@@ -162,7 +172,7 @@ export async function checkAccountOnboarded(
   accountId: string
 ): Promise<boolean> {
   try {
-    const account = await stripe.accounts.retrieve(accountId);
+    const account = await getStripe().accounts.retrieve(accountId);
     return account.details_submitted === true;
   } catch (error) {
     console.error("[Stripe] Failed to check account status:", error);
@@ -172,7 +182,7 @@ export async function checkAccountOnboarded(
 
 export async function refundPaymentIntent(intentId: string, amount?: number) {
   try {
-    const refund = await stripe.refunds.create({
+    const refund = await getStripe().refunds.create({
       payment_intent: intentId,
       ...(amount !== undefined ? { amount: Math.round(amount * 100) } : {}),
     });
@@ -185,10 +195,11 @@ export async function refundPaymentIntent(intentId: string, amount?: number) {
 
 export async function getPaymentIntent(intentId: string) {
   try {
-    const intent = await stripe.paymentIntents.retrieve(intentId);
+    const intent = await getStripe().paymentIntents.retrieve(intentId);
     return intent;
   } catch (error) {
     console.error("[Stripe] Failed to retrieve PaymentIntent:", error);
     throw error;
   }
 }
+

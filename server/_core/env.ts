@@ -47,8 +47,8 @@ type EnvCheck = {
 const CHECKS: EnvCheck[] = [
   { name: "JWT_SECRET", key: "JWT_SECRET", critical: true, purpose: "Session authentication" },
   { name: "DATABASE_URL", key: "DATABASE_URL", critical: true, purpose: "PostgreSQL connection" },
-  { name: "STRIPE_SECRET_KEY", key: "STRIPE_SECRET_KEY", critical: true, purpose: "Payment processing" },
-  { name: "STRIPE_WEBHOOK_SECRET", key: "STRIPE_WEBHOOK_SECRET", critical: true, purpose: "Stripe webhook verification" },
+  { name: "STRIPE_SECRET_KEY", key: "STRIPE_SECRET_KEY", critical: false, purpose: "Payment processing (optional - payments disabled when unset)" },
+  { name: "STRIPE_WEBHOOK_SECRET", key: "STRIPE_WEBHOOK_SECRET", critical: false, purpose: "Stripe webhook verification (optional)" },
   { name: "RESEND_API_KEY", key: "RESEND_API_KEY", critical: false, purpose: "Transactional emails" },
   { name: "INTASEND_API_SECRET", key: "INTASEND_API_SECRET", critical: false, purpose: "M-Pesa payments & phone verification" },
   { name: "FRONTEND_URL", key: "FRONTEND_URL", critical: false, purpose: "CORS & redirect URLs" },
